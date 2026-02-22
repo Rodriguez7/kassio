@@ -7,6 +7,7 @@ import '../../features/auth/ui/pin_setup_screen.dart';
 import '../../features/pos/ui/pos_screen.dart';
 import '../../features/inventory/ui/inventory_screen.dart';
 import '../../features/reports/ui/daily_summary_screen.dart';
+import '../../shared/widgets/main_shell.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/login',
@@ -19,8 +20,13 @@ final appRouter = GoRouter(
     GoRoute(path: '/register/phone', builder: (_, __) => const PhoneEntryScreen()),
     GoRoute(path: '/register/otp', builder: (_, __) => const OtpVerifyScreen()),
     GoRoute(path: '/register/pin-setup', builder: (_, __) => const PinSetupScreen()),
-    GoRoute(path: '/pos', builder: (_, __) => const PosScreen()),
-    GoRoute(path: '/inventory', builder: (_, __) => const InventoryScreen()),
-    GoRoute(path: '/reports', builder: (_, __) => const DailySummaryScreen()),
+    ShellRoute(
+      builder: (_, __, child) => MainShell(child: child),
+      routes: [
+        GoRoute(path: '/pos', builder: (_, __) => const PosScreen()),
+        GoRoute(path: '/inventory', builder: (_, __) => const InventoryScreen()),
+        GoRoute(path: '/reports', builder: (_, __) => const DailySummaryScreen()),
+      ],
+    ),
   ],
 );
