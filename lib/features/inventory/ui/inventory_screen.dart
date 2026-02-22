@@ -1,7 +1,58 @@
 import 'package:flutter/material.dart';
-class InventoryScreen extends StatelessWidget {
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/inventory_providers.dart';
+import '../../../features/auth/providers/auth_providers.dart';
+import 'add_product_screen.dart';
+import 'stock_adjust_sheet.dart';
+
+class InventoryScreen extends ConsumerWidget {
   const InventoryScreen({super.key});
+
   @override
-  Widget build(BuildContext context) =>
-      const Scaffold(body: Center(child: Text('Inventory')));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(sessionProvider);
+    final shopId = session.user?.shopId ?? '';
+    final productsAsync = ref.watch(productsProvider(shopId));
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Stock')),
+      floatingActionButton: session.isManager
+          ? FloatingActionButton(
+              onPressed: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const AddProductScreen())),
+              child: const Icon(Icons.add),
+            )
+          : null,
+      body: productsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('Erreur: $e')),
+        data: (products) => ListView.builder(
+          itemCount: products.length,
+          itemBuilder: (_, i) {
+            final p = products[i];
+            final isLow = p.stockQty <= p.lowStockThreshold;
+            return ListTile(
+              leading: CircleAvatar(child: Text(p.name[0])),
+              title: Text(p.name),
+              subtitle: Text(p.category),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (isLow)
+                  const Icon(Icons.warning, color: Colors.orange, size: 16),
+                Text('${p.stockQty} unités',
+                    style: TextStyle(
+                        color: isLow ? Colors.orange : null,
+                        fontWeight: isLow ? FontWeight.bold : null)),
+              ]),
+              onLongPress: session.isManager
+                  ? () => showModalBottomSheet(
+                        context: context,
+                        builder: (_) => StockAdjustSheet(product: p),
+                      )
+                  : null,
+            );
+          },
+        ),
+      ),
+    );
+  }
 }
