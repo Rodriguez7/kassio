@@ -35,6 +35,7 @@ dependencies:
   drift: ^2.18.0
   drift_flutter: ^0.2.0
   sqlcipher_flutter_libs: ^0.5.4
+  sqlite3: ^2.4.6
 
   # Auth & backend
   supabase_flutter: ^2.5.0
