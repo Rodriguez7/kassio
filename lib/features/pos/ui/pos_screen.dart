@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../inventory/providers/inventory_providers.dart';
 import '../../auth/providers/auth_providers.dart';
+import '../../kiosk/providers/kiosk_provider.dart';
+import '../../kiosk/ui/kiosk_overlay.dart';
 import '../providers/cart_provider.dart';
 import 'payment_modal.dart';
 
@@ -15,6 +17,7 @@ class PosScreen extends ConsumerWidget {
     final productsAsync = ref.watch(productsProvider(shopId));
     final cart = ref.watch(cartProvider);
     final total = ref.watch(cartTotalProvider);
+    final isKiosk = ref.watch(kioskProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -26,7 +29,8 @@ class PosScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: Row(children: [
+      body: Stack(children: [
+        Row(children: [
         // Product grid
         Expanded(
           flex: 3,
@@ -161,7 +165,9 @@ class PosScreen extends ConsumerWidget {
             ),
           ]),
         ),
-      ]),
+        ]), // end Row
+        if (isKiosk) const KioskExitButton(),
+      ]), // end Stack
     );
   }
 }
