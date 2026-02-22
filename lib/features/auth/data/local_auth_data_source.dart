@@ -1,0 +1,65 @@
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+import '../../../core/database/app_database.dart';
+import '../../../core/security/pin_hasher.dart';
+
+class LocalAuthDataSource {
+  final AppDatabase _db;
+  static const _uuid = Uuid();
+
+  LocalAuthDataSource(this._db);
+
+  Future<User?> getUserById(String id) =>
+      (_db.select(_db.users)..where((u) => u.id.equals(id))).getSingleOrNull();
+
+  Future<List<User>> getAllUsers() =>
+      _db.select(_db.users).get();
+
+  Future<String> createOwner({
+    required String name,
+    required String phone,
+    required String pin,
+    required String shopId,
+    String? supabaseUid,
+  }) async {
+    final id = _uuid.v4();
+    final salt = id.substring(0, 8);
+    final pinHash = await PinHasher.hash(pin, salt: salt);
+    await _db.into(_db.users).insert(UsersCompanion.insert(
+      id: id,
+      name: name,
+      phone: Value(phone),
+      pinHash: pinHash,
+      shopId: shopId,
+      role: 'owner',
+      supabaseUid: Value(supabaseUid),
+    ));
+    return id;
+  }
+
+  Future<String> createStaff({
+    required String name,
+    required String pin,
+    required String shopId,
+    required String role,
+  }) async {
+    final id = _uuid.v4();
+    final salt = id.substring(0, 8);
+    final pinHash = await PinHasher.hash(pin, salt: salt);
+    await _db.into(_db.users).insert(UsersCompanion.insert(
+      id: id,
+      name: name,
+      pinHash: pinHash,
+      shopId: shopId,
+      role: role,
+    ));
+    return id;
+  }
+
+  Future<bool> verifyPin(String userId, String pin) async {
+    final user = await getUserById(userId);
+    if (user == null) return false;
+    final salt = userId.substring(0, 8);
+    return PinHasher.verify(pin, user.pinHash, salt: salt);
+  }
+}
