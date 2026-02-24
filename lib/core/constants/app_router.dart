@@ -11,6 +11,7 @@ import '../../shared/widgets/main_shell.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/login',
+  redirect: (_, state) => state.uri.path == '/' ? '/login' : null,
   routes: [
     GoRoute(path: '/login', builder: (_, __) => const UserSelectScreen()),
     GoRoute(
