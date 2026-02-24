@@ -1,6 +1,6 @@
 package com.kaypos.kay_pos
 
-import android.app.admin.DevicePolicyManager
+import android.app.ActivityManager
 import android.content.Context
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -24,11 +24,11 @@ class MainActivity : FlutterActivity() {
                         result.success(true)
                     }
                     "isInLockTaskMode" -> {
-                        val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE)
-                            as DevicePolicyManager
+                        val am = getSystemService(Context.ACTIVITY_SERVICE)
+                            as ActivityManager
                         result.success(
-                            dpm.getLockTaskModeState() !=
-                            DevicePolicyManager.LOCK_TASK_MODE_NONE
+                            am.lockTaskModeState !=
+                            ActivityManager.LOCK_TASK_MODE_NONE
                         )
                     }
                     else -> result.notImplemented()

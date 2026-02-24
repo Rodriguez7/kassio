@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.kaypos.kay_pos"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -42,3 +42,4 @@ android {
 flutter {
     source = "../.."
 }
+
