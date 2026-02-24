@@ -12,6 +12,7 @@ class PhoneEntryScreen extends ConsumerStatefulWidget {
 class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
   final _ctrl = TextEditingController();
   bool _loading = false;
+  String? _error;
 
   @override
   Widget build(BuildContext context) {
@@ -22,22 +23,38 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
         child: Column(children: [
           TextField(
             controller: _ctrl,
-            keyboardType: TextInputType.phone,
+            keyboardType: TextInputType.emailAddress,
+            autocorrect: false,
             decoration: const InputDecoration(
-              labelText: 'Numéro de téléphone',
-              hintText: '+243...',
+              labelText: 'Adresse email',
+              hintText: 'exemple@email.com',
             ),
           ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(_error!, style: const TextStyle(color: Colors.red)),
+          ],
           const SizedBox(height: 24),
           ElevatedButton(
             onPressed: _loading
                 ? null
                 : () async {
-                    setState(() => _loading = true);
-                    await ref
-                        .read(authRepositoryProvider)
-                        .sendOtp(_ctrl.text.trim());
-                    if (mounted) context.go('/register/otp');
+                    final email = _ctrl.text.trim();
+                    if (email.isEmpty) {
+                      setState(() => _error = 'Entrez votre email');
+                      return;
+                    }
+                    setState(() { _loading = true; _error = null; });
+                    try {
+                      await ref
+                          .read(authRepositoryProvider)
+                          .sendOtp(email);
+                      if (mounted) context.go('/register/otp', extra: email);
+                    } catch (e) {
+                      setState(() => _error = 'Erreur: ${e.toString()}');
+                    } finally {
+                      if (mounted) setState(() => _loading = false);
+                    }
                   },
             child: _loading
                 ? const CircularProgressIndicator()

@@ -38,16 +38,16 @@ class AuthRepository {
     return int.parse(attemptsStr) >= _maxAttempts;
   }
 
-  Future<void> sendOtp(String phone) async {
-    await Supabase.instance.client.auth.signInWithOtp(phone: phone);
+  Future<void> sendOtp(String email) async {
+    await Supabase.instance.client.auth.signInWithOtp(email: email);
   }
 
-  Future<bool> verifyOtp(String phone, String otp) async {
+  Future<bool> verifyOtp(String email, String otp) async {
     try {
       final res = await Supabase.instance.client.auth.verifyOTP(
-        phone: phone,
+        email: email,
         token: otp,
-        type: OtpType.sms,
+        type: OtpType.email,
       );
       return res.user != null;
     } catch (_) {
@@ -57,7 +57,7 @@ class AuthRepository {
 
   Future<String> createOwnerAfterOtp({
     required String name,
-    required String phone,
+    required String email,
     required String pin,
   }) async {
     final supabaseUser = Supabase.instance.client.auth.currentUser;
@@ -67,7 +67,7 @@ class AuthRepository {
 
     return _local.createOwner(
       name: name,
-      phone: phone,
+      email: email,
       pin: pin,
       shopId: shopId,
       supabaseUid: supabaseUser?.id,

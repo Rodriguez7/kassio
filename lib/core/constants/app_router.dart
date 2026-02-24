@@ -17,9 +17,15 @@ final appRouter = GoRouter(
         path: '/pin-entry/:userId',
         builder: (ctx, state) =>
             PinEntryScreen(userId: state.pathParameters['userId']!)),
-    GoRoute(path: '/register/phone', builder: (_, __) => const PhoneEntryScreen()),
-    GoRoute(path: '/register/otp', builder: (_, __) => const OtpVerifyScreen()),
-    GoRoute(path: '/register/pin-setup', builder: (_, __) => const PinSetupScreen()),
+    GoRoute(path: '/register/email', builder: (_, __) => const PhoneEntryScreen()),
+    GoRoute(
+        path: '/register/otp',
+        builder: (_, state) =>
+            OtpVerifyScreen(email: state.extra as String)),
+    GoRoute(
+        path: '/register/pin-setup',
+        builder: (_, state) =>
+            PinSetupScreen(email: state.extra as String)),
     ShellRoute(
       builder: (_, __, child) => MainShell(child: child),
       routes: [

@@ -437,6 +437,15 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
   @override
   late final GeneratedColumn<String> phone = GeneratedColumn<String>(
@@ -499,6 +508,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
   List<GeneratedColumn> get $columns => [
     id,
     supabaseUid,
+    email,
     phone,
     pinHash,
     shopId,
@@ -530,6 +540,12 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
           data['supabase_uid']!,
           _supabaseUidMeta,
         ),
+      );
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
       );
     }
     if (data.containsKey('phone')) {
@@ -593,6 +609,10 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         DriftSqlType.string,
         data['${effectivePrefix}supabase_uid'],
       ),
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      ),
       phone: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}phone'],
@@ -629,6 +649,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
 class User extends DataClass implements Insertable<User> {
   final String id;
   final String? supabaseUid;
+  final String? email;
   final String? phone;
   final String pinHash;
   final String shopId;
@@ -638,6 +659,7 @@ class User extends DataClass implements Insertable<User> {
   const User({
     required this.id,
     this.supabaseUid,
+    this.email,
     this.phone,
     required this.pinHash,
     required this.shopId,
@@ -651,6 +673,9 @@ class User extends DataClass implements Insertable<User> {
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || supabaseUid != null) {
       map['supabase_uid'] = Variable<String>(supabaseUid);
+    }
+    if (!nullToAbsent || email != null) {
+      map['email'] = Variable<String>(email);
     }
     if (!nullToAbsent || phone != null) {
       map['phone'] = Variable<String>(phone);
@@ -671,6 +696,9 @@ class User extends DataClass implements Insertable<User> {
       supabaseUid: supabaseUid == null && nullToAbsent
           ? const Value.absent()
           : Value(supabaseUid),
+      email: email == null && nullToAbsent
+          ? const Value.absent()
+          : Value(email),
       phone: phone == null && nullToAbsent
           ? const Value.absent()
           : Value(phone),
@@ -692,6 +720,7 @@ class User extends DataClass implements Insertable<User> {
     return User(
       id: serializer.fromJson<String>(json['id']),
       supabaseUid: serializer.fromJson<String?>(json['supabaseUid']),
+      email: serializer.fromJson<String?>(json['email']),
       phone: serializer.fromJson<String?>(json['phone']),
       pinHash: serializer.fromJson<String>(json['pinHash']),
       shopId: serializer.fromJson<String>(json['shopId']),
@@ -706,6 +735,7 @@ class User extends DataClass implements Insertable<User> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'supabaseUid': serializer.toJson<String?>(supabaseUid),
+      'email': serializer.toJson<String?>(email),
       'phone': serializer.toJson<String?>(phone),
       'pinHash': serializer.toJson<String>(pinHash),
       'shopId': serializer.toJson<String>(shopId),
@@ -718,6 +748,7 @@ class User extends DataClass implements Insertable<User> {
   User copyWith({
     String? id,
     Value<String?> supabaseUid = const Value.absent(),
+    Value<String?> email = const Value.absent(),
     Value<String?> phone = const Value.absent(),
     String? pinHash,
     String? shopId,
@@ -727,6 +758,7 @@ class User extends DataClass implements Insertable<User> {
   }) => User(
     id: id ?? this.id,
     supabaseUid: supabaseUid.present ? supabaseUid.value : this.supabaseUid,
+    email: email.present ? email.value : this.email,
     phone: phone.present ? phone.value : this.phone,
     pinHash: pinHash ?? this.pinHash,
     shopId: shopId ?? this.shopId,
@@ -740,6 +772,7 @@ class User extends DataClass implements Insertable<User> {
       supabaseUid: data.supabaseUid.present
           ? data.supabaseUid.value
           : this.supabaseUid,
+      email: data.email.present ? data.email.value : this.email,
       phone: data.phone.present ? data.phone.value : this.phone,
       pinHash: data.pinHash.present ? data.pinHash.value : this.pinHash,
       shopId: data.shopId.present ? data.shopId.value : this.shopId,
@@ -756,6 +789,7 @@ class User extends DataClass implements Insertable<User> {
     return (StringBuffer('User(')
           ..write('id: $id, ')
           ..write('supabaseUid: $supabaseUid, ')
+          ..write('email: $email, ')
           ..write('phone: $phone, ')
           ..write('pinHash: $pinHash, ')
           ..write('shopId: $shopId, ')
@@ -770,6 +804,7 @@ class User extends DataClass implements Insertable<User> {
   int get hashCode => Object.hash(
     id,
     supabaseUid,
+    email,
     phone,
     pinHash,
     shopId,
@@ -783,6 +818,7 @@ class User extends DataClass implements Insertable<User> {
       (other is User &&
           other.id == this.id &&
           other.supabaseUid == this.supabaseUid &&
+          other.email == this.email &&
           other.phone == this.phone &&
           other.pinHash == this.pinHash &&
           other.shopId == this.shopId &&
@@ -794,6 +830,7 @@ class User extends DataClass implements Insertable<User> {
 class UsersCompanion extends UpdateCompanion<User> {
   final Value<String> id;
   final Value<String?> supabaseUid;
+  final Value<String?> email;
   final Value<String?> phone;
   final Value<String> pinHash;
   final Value<String> shopId;
@@ -804,6 +841,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   const UsersCompanion({
     this.id = const Value.absent(),
     this.supabaseUid = const Value.absent(),
+    this.email = const Value.absent(),
     this.phone = const Value.absent(),
     this.pinHash = const Value.absent(),
     this.shopId = const Value.absent(),
@@ -815,6 +853,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   UsersCompanion.insert({
     required String id,
     this.supabaseUid = const Value.absent(),
+    this.email = const Value.absent(),
     this.phone = const Value.absent(),
     required String pinHash,
     required String shopId,
@@ -830,6 +869,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   static Insertable<User> custom({
     Expression<String>? id,
     Expression<String>? supabaseUid,
+    Expression<String>? email,
     Expression<String>? phone,
     Expression<String>? pinHash,
     Expression<String>? shopId,
@@ -841,6 +881,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (supabaseUid != null) 'supabase_uid': supabaseUid,
+      if (email != null) 'email': email,
       if (phone != null) 'phone': phone,
       if (pinHash != null) 'pin_hash': pinHash,
       if (shopId != null) 'shop_id': shopId,
@@ -854,6 +895,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   UsersCompanion copyWith({
     Value<String>? id,
     Value<String?>? supabaseUid,
+    Value<String?>? email,
     Value<String?>? phone,
     Value<String>? pinHash,
     Value<String>? shopId,
@@ -865,6 +907,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     return UsersCompanion(
       id: id ?? this.id,
       supabaseUid: supabaseUid ?? this.supabaseUid,
+      email: email ?? this.email,
       phone: phone ?? this.phone,
       pinHash: pinHash ?? this.pinHash,
       shopId: shopId ?? this.shopId,
@@ -883,6 +926,9 @@ class UsersCompanion extends UpdateCompanion<User> {
     }
     if (supabaseUid.present) {
       map['supabase_uid'] = Variable<String>(supabaseUid.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
     }
     if (phone.present) {
       map['phone'] = Variable<String>(phone.value);
@@ -913,6 +959,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     return (StringBuffer('UsersCompanion(')
           ..write('id: $id, ')
           ..write('supabaseUid: $supabaseUid, ')
+          ..write('email: $email, ')
           ..write('phone: $phone, ')
           ..write('pinHash: $pinHash, ')
           ..write('shopId: $shopId, ')
@@ -4320,6 +4367,7 @@ typedef $$UsersTableCreateCompanionBuilder =
     UsersCompanion Function({
       required String id,
       Value<String?> supabaseUid,
+      Value<String?> email,
       Value<String?> phone,
       required String pinHash,
       required String shopId,
@@ -4332,6 +4380,7 @@ typedef $$UsersTableUpdateCompanionBuilder =
     UsersCompanion Function({
       Value<String> id,
       Value<String?> supabaseUid,
+      Value<String?> email,
       Value<String?> phone,
       Value<String> pinHash,
       Value<String> shopId,
@@ -4356,6 +4405,11 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
 
   ColumnFilters<String> get supabaseUid => $composableBuilder(
     column: $table.supabaseUid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4409,6 +4463,11 @@ class $$UsersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get phone => $composableBuilder(
     column: $table.phone,
     builder: (column) => ColumnOrderings(column),
@@ -4456,6 +4515,9 @@ class $$UsersTableAnnotationComposer
     column: $table.supabaseUid,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
 
   GeneratedColumn<String> get phone =>
       $composableBuilder(column: $table.phone, builder: (column) => column);
@@ -4508,6 +4570,7 @@ class $$UsersTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String?> supabaseUid = const Value.absent(),
+                Value<String?> email = const Value.absent(),
                 Value<String?> phone = const Value.absent(),
                 Value<String> pinHash = const Value.absent(),
                 Value<String> shopId = const Value.absent(),
@@ -4518,6 +4581,7 @@ class $$UsersTableTableManager
               }) => UsersCompanion(
                 id: id,
                 supabaseUid: supabaseUid,
+                email: email,
                 phone: phone,
                 pinHash: pinHash,
                 shopId: shopId,
@@ -4530,6 +4594,7 @@ class $$UsersTableTableManager
               ({
                 required String id,
                 Value<String?> supabaseUid = const Value.absent(),
+                Value<String?> email = const Value.absent(),
                 Value<String?> phone = const Value.absent(),
                 required String pinHash,
                 required String shopId,
@@ -4540,6 +4605,7 @@ class $$UsersTableTableManager
               }) => UsersCompanion.insert(
                 id: id,
                 supabaseUid: supabaseUid,
+                email: email,
                 phone: phone,
                 pinHash: pinHash,
                 shopId: shopId,

@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../providers/auth_providers.dart';
 
 class PinSetupScreen extends ConsumerStatefulWidget {
-  const PinSetupScreen({super.key});
+  final String email;
+  const PinSetupScreen({super.key, required this.email});
   @override
   ConsumerState<PinSetupScreen> createState() => _PinSetupScreenState();
 }
@@ -51,7 +52,7 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
               }
               await ref.read(authRepositoryProvider).createOwnerAfterOtp(
                     name: _nameCtrl.text.trim(),
-                    phone: '',
+                    email: widget.email,
                     pin: _pinCtrl.text,
                   );
               if (mounted) context.go('/login');

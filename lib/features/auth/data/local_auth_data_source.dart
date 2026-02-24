@@ -17,7 +17,7 @@ class LocalAuthDataSource {
 
   Future<String> createOwner({
     required String name,
-    required String phone,
+    required String email,
     required String pin,
     required String shopId,
     String? supabaseUid,
@@ -28,7 +28,7 @@ class LocalAuthDataSource {
     await _db.into(_db.users).insert(UsersCompanion.insert(
       id: id,
       name: name,
-      phone: Value(phone),
+      email: Value(email),
       pinHash: pinHash,
       shopId: shopId,
       role: 'owner',

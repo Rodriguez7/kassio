@@ -15,6 +15,7 @@ class Shops extends Table {
 class Users extends Table {
   TextColumn get id => text()();
   TextColumn get supabaseUid => text().nullable()();
+  TextColumn get email => text().nullable()();
   TextColumn get phone => text().nullable()();
   TextColumn get pinHash => text()();
   TextColumn get shopId => text()();
