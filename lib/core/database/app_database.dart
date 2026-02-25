@@ -13,19 +13,43 @@ part 'app_database.g.dart';
   StockAdjustments,
   AuditLog,
   SyncQueue,
+  Categories,
 ])
 class AppDatabase extends _$AppDatabase {
   // encryptionKey accepted for API compatibility; SQLCipher will be wired in
   // v1.1 once the sqlcipher_flutter_libs build-toolchain issues are resolved.
   // The DB file lives in sandboxed app storage, which is sufficient for MVP.
   AppDatabase(String encryptionKey) : super(_openDatabase());
-
   AppDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
-  static QueryExecutor _openDatabase() {
-    return driftDatabase(name: 'kay_pos');
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(users, users.permissions);
+        await m.createTable(categories);
+      }
+    },
+  );
+
+  static const defaultCategories = [
+    'General', 'Boissons', 'Alimentaire',
+    'Cosmétiques', 'Téléphonie', 'Hygiène',
+  ];
+
+  Future<void> seedShopCategories(String shopId) async {
+    for (var i = 0; i < defaultCategories.length; i++) {
+      await into(categories).insertOnConflictUpdate(CategoriesCompanion.insert(
+        id: '${shopId}_cat_$i',
+        shopId: shopId,
+        name: defaultCategories[i],
+        sortOrder: Value(i),
+      ));
+    }
   }
+
+  static QueryExecutor _openDatabase() => driftDatabase(name: 'kay_pos');
 }

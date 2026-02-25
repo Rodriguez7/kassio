@@ -22,6 +22,7 @@ class Users extends Table {
   TextColumn get role => text()(); // owner | manager | cashier
   TextColumn get name => text()();
   TextColumn get avatarPath => text().nullable()();
+  TextColumn get permissions => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -108,6 +109,16 @@ class SyncQueue extends Table {
   TextColumn get payload => text()(); // JSON string
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get syncedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class Categories extends Table {
+  TextColumn get id => text()();
+  TextColumn get shopId => text()();
+  TextColumn get name => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};
