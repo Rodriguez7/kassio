@@ -42,6 +42,7 @@ class LocalAuthDataSource {
     required String pin,
     required String shopId,
     required String role,
+    String? permissionsJson,
   }) async {
     final id = _uuid.v4();
     final salt = id.substring(0, 8);
@@ -52,6 +53,7 @@ class LocalAuthDataSource {
       pinHash: pinHash,
       shopId: shopId,
       role: role,
+      permissions: Value(permissionsJson),
     ));
     return id;
   }

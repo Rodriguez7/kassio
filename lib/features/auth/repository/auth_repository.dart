@@ -2,6 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 import 'package:uuid/uuid.dart';
 import '../../../core/database/app_database.dart';
+import '../../../core/models/user_permissions.dart';
 import '../data/local_auth_data_source.dart';
 
 class AuthRepository {
@@ -38,24 +39,14 @@ class AuthRepository {
     return int.parse(attemptsStr) >= _maxAttempts;
   }
 
-  Future<void> sendOtp(String email) async {
-    await Supabase.instance.client.auth.signInWithOtp(email: email);
+  Future<void> signUp(String email, String password) async {
+    await Supabase.instance.client.auth.signUp(
+      email: email,
+      password: password,
+    );
   }
 
-  Future<bool> verifyOtp(String email, String otp) async {
-    try {
-      final res = await Supabase.instance.client.auth.verifyOTP(
-        email: email,
-        token: otp,
-        type: OtpType.email,
-      );
-      return res.user != null;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<String> createOwnerAfterOtp({
+  Future<String> createOwner({
     required String name,
     required String email,
     required String pin,
@@ -83,6 +74,12 @@ class AuthRepository {
     required String pin,
     required String shopId,
     required String role,
+    UserPermissions? permissions,
   }) => _local.createStaff(
-        name: name, pin: pin, shopId: shopId, role: role);
+        name: name,
+        pin: pin,
+        shopId: shopId,
+        role: role,
+        permissionsJson: (permissions ?? UserPermissions.fromRole(role)).toJson(),
+      );
 }
