@@ -42,3 +42,7 @@ class SessionState {
 }
 
 final sessionProvider = StateProvider<SessionState>((_) => SessionState());
+
+final deviceUsersProvider = FutureProvider.family<List<User>, String>(
+  (ref, shopId) => ref.watch(authRepositoryProvider).getDeviceUsers(),
+);

@@ -12,32 +12,32 @@ class MainShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider);
     final isKiosk = ref.watch(kioskProvider);
+    final perms = session.permissions;
+
+    final destinations = <(String, String, IconData)>[
+      ('Caisse', '/pos', Icons.point_of_sale),
+      if (session.isManager) ('Stock', '/inventory', Icons.inventory),
+      if (perms.canViewReports) ('Rapports', '/reports', Icons.bar_chart),
+      if (perms.canManageStaff) ('Équipe', '/team', Icons.group),
+    ];
+
+    final currentPath = GoRouterState.of(context).uri.path;
+    final selectedIndex = destinations.indexWhere(
+        (d) => currentPath.startsWith(d.$2));
 
     return Scaffold(
       body: child,
       bottomNavigationBar: isKiosk
           ? null
           : NavigationBar(
-              onDestinationSelected: (i) {
-                switch (i) {
-                  case 0:
-                    context.go('/pos');
-                  case 1:
-                    context.go('/inventory');
-                  case 2:
-                    if (session.isOwner) context.go('/reports');
-                }
-              },
-              destinations: [
-                const NavigationDestination(
-                    icon: Icon(Icons.point_of_sale), label: 'Caisse'),
-                if (session.isManager)
-                  const NavigationDestination(
-                      icon: Icon(Icons.inventory), label: 'Stock'),
-                if (session.isOwner)
-                  const NavigationDestination(
-                      icon: Icon(Icons.bar_chart), label: 'Rapports'),
-              ],
+              selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
+              onDestinationSelected: (i) => context.go(destinations[i].$2),
+              destinations: destinations
+                  .map((d) => NavigationDestination(
+                        icon: Icon(d.$3),
+                        label: d.$1,
+                      ))
+                  .toList(),
             ),
     );
   }
