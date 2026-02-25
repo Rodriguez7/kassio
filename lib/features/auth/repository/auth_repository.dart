@@ -55,6 +55,7 @@ class AuthRepository {
     final shopId = _uuid.v4();
 
     await _createShop(shopId, name);
+    await _local.seedCategories(shopId);
 
     return _local.createOwner(
       name: name,

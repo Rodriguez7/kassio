@@ -7,6 +7,8 @@ import '../../kiosk/ui/kiosk_overlay.dart';
 import '../providers/cart_provider.dart';
 import 'payment_modal.dart';
 
+// TODO: add canApplyDiscount UI once cart state supports discount amounts
+
 class PosScreen extends ConsumerWidget {
   const PosScreen({super.key});
 
@@ -18,6 +20,7 @@ class PosScreen extends ConsumerWidget {
     final cart = ref.watch(cartProvider);
     final total = ref.watch(cartTotalProvider);
     final isKiosk = ref.watch(kioskProvider);
+    final perms = session.permissions;
 
     return Scaffold(
       appBar: AppBar(
@@ -155,12 +158,22 @@ class PosScreen extends ConsumerWidget {
                     child: const Text('ENCAISSER'),
                   ),
                 ),
-                TextButton(
-                  onPressed: cart.isEmpty
-                      ? null
-                      : () => ref.read(cartProvider.notifier).clear(),
-                  child: const Text('Vider'),
-                ),
+                if (perms.canVoidSale)
+                  TextButton.icon(
+                    onPressed: cart.isEmpty
+                        ? null
+                        : () => ref.read(cartProvider.notifier).clear(),
+                    icon: const Icon(Icons.cancel_outlined, size: 16),
+                    label: const Text('Annuler'),
+                    style: TextButton.styleFrom(foregroundColor: Colors.red),
+                  )
+                else
+                  TextButton(
+                    onPressed: cart.isEmpty
+                        ? null
+                        : () => ref.read(cartProvider.notifier).clear(),
+                    child: const Text('Vider'),
+                  ),
               ]),
             ),
           ]),

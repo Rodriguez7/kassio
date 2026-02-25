@@ -64,4 +64,7 @@ class LocalAuthDataSource {
     final salt = userId.substring(0, 8);
     return PinHasher.verify(pin, user.pinHash, salt: salt);
   }
+
+  Future<void> seedCategories(String shopId) =>
+      _db.seedShopCategories(shopId);
 }
