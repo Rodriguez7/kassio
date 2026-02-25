@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../core/database/app_database.dart';
+import '../../../core/models/user_permissions.dart';
 import '../data/local_auth_data_source.dart';
 import '../repository/auth_repository.dart';
 
@@ -33,6 +34,11 @@ class SessionState {
   bool get isOwner => role == 'owner';
   bool get isManager => role == 'manager' || role == 'owner';
   bool get isCashier => true; // all roles can use POS
+
+  UserPermissions get permissions {
+    if (isOwner) return UserPermissions.forOwner();
+    return UserPermissions.fromJson(user?.permissions);
+  }
 }
 
 final sessionProvider = StateProvider<SessionState>((_) => SessionState());
