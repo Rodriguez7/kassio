@@ -50,24 +50,30 @@ class AuthRepository {
     required String name,
     required String email,
     required String pin,
+    String currency = 'USD',
   }) async {
     final supabaseUser = Supabase.instance.client.auth.currentUser;
     final shopId = _uuid.v4();
 
-    await _createShop(shopId, name);
-    await _local.seedCategories(shopId);
-
-    return _local.createOwner(
+    // Create owner user first to get userId
+    final userId = await _local.createOwner(
       name: name,
       email: email,
       pin: pin,
       shopId: shopId,
       supabaseUid: supabaseUser?.id,
     );
-  }
 
-  Future<void> _createShop(String shopId, String ownerName) async {
-    // Injected via provider — simplified here
+    // Create shop row with ownerId now that we have it
+    await _local.createShop(
+      shopId: shopId,
+      name: name,
+      ownerId: userId,
+      currency: currency,
+    );
+
+    await _local.seedCategories(shopId);
+    return userId;
   }
 
   Future<String> createStaff({

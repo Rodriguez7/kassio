@@ -67,4 +67,20 @@ class LocalAuthDataSource {
 
   Future<void> seedCategories(String shopId) =>
       _db.seedShopCategories(shopId);
+
+  Future<void> createShop({
+    required String shopId,
+    required String name,
+    required String ownerId,
+    required String currency,
+  }) =>
+      _db.into(_db.shops).insert(ShopsCompanion.insert(
+            id: shopId,
+            name: name,
+            ownerId: ownerId,
+            currency: Value(currency),
+          ));
+
+  Future<Shop?> getShopById(String id) =>
+      (_db.select(_db.shops)..where((s) => s.id.equals(id))).getSingleOrNull();
 }
