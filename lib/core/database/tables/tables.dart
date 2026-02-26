@@ -7,6 +7,8 @@ class Shops extends Table {
   TextColumn get currency => text().withDefault(const Constant('USD'))();
   RealColumn get exchangeRate => real().withDefault(const Constant(1.0))();
   TextColumn get address => text().nullable()();
+  TextColumn get receiptConfig => text().nullable()();
+  IntColumn get lastReceiptNo => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};

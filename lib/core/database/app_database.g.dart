@@ -72,6 +72,29 @@ class $ShopsTable extends Shops with TableInfo<$ShopsTable, Shop> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _receiptConfigMeta = const VerificationMeta(
+    'receiptConfig',
+  );
+  @override
+  late final GeneratedColumn<String> receiptConfig = GeneratedColumn<String>(
+    'receipt_config',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastReceiptNoMeta = const VerificationMeta(
+    'lastReceiptNo',
+  );
+  @override
+  late final GeneratedColumn<int> lastReceiptNo = GeneratedColumn<int>(
+    'last_receipt_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -80,6 +103,8 @@ class $ShopsTable extends Shops with TableInfo<$ShopsTable, Shop> {
     currency,
     exchangeRate,
     address,
+    receiptConfig,
+    lastReceiptNo,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -135,6 +160,24 @@ class $ShopsTable extends Shops with TableInfo<$ShopsTable, Shop> {
         address.isAcceptableOrUnknown(data['address']!, _addressMeta),
       );
     }
+    if (data.containsKey('receipt_config')) {
+      context.handle(
+        _receiptConfigMeta,
+        receiptConfig.isAcceptableOrUnknown(
+          data['receipt_config']!,
+          _receiptConfigMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_receipt_no')) {
+      context.handle(
+        _lastReceiptNoMeta,
+        lastReceiptNo.isAcceptableOrUnknown(
+          data['last_receipt_no']!,
+          _lastReceiptNoMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -168,6 +211,14 @@ class $ShopsTable extends Shops with TableInfo<$ShopsTable, Shop> {
         DriftSqlType.string,
         data['${effectivePrefix}address'],
       ),
+      receiptConfig: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}receipt_config'],
+      ),
+      lastReceiptNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_receipt_no'],
+      )!,
     );
   }
 
@@ -184,6 +235,8 @@ class Shop extends DataClass implements Insertable<Shop> {
   final String currency;
   final double exchangeRate;
   final String? address;
+  final String? receiptConfig;
+  final int lastReceiptNo;
   const Shop({
     required this.id,
     required this.name,
@@ -191,6 +244,8 @@ class Shop extends DataClass implements Insertable<Shop> {
     required this.currency,
     required this.exchangeRate,
     this.address,
+    this.receiptConfig,
+    required this.lastReceiptNo,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -203,6 +258,10 @@ class Shop extends DataClass implements Insertable<Shop> {
     if (!nullToAbsent || address != null) {
       map['address'] = Variable<String>(address);
     }
+    if (!nullToAbsent || receiptConfig != null) {
+      map['receipt_config'] = Variable<String>(receiptConfig);
+    }
+    map['last_receipt_no'] = Variable<int>(lastReceiptNo);
     return map;
   }
 
@@ -216,6 +275,10 @@ class Shop extends DataClass implements Insertable<Shop> {
       address: address == null && nullToAbsent
           ? const Value.absent()
           : Value(address),
+      receiptConfig: receiptConfig == null && nullToAbsent
+          ? const Value.absent()
+          : Value(receiptConfig),
+      lastReceiptNo: Value(lastReceiptNo),
     );
   }
 
@@ -231,6 +294,8 @@ class Shop extends DataClass implements Insertable<Shop> {
       currency: serializer.fromJson<String>(json['currency']),
       exchangeRate: serializer.fromJson<double>(json['exchangeRate']),
       address: serializer.fromJson<String?>(json['address']),
+      receiptConfig: serializer.fromJson<String?>(json['receiptConfig']),
+      lastReceiptNo: serializer.fromJson<int>(json['lastReceiptNo']),
     );
   }
   @override
@@ -243,6 +308,8 @@ class Shop extends DataClass implements Insertable<Shop> {
       'currency': serializer.toJson<String>(currency),
       'exchangeRate': serializer.toJson<double>(exchangeRate),
       'address': serializer.toJson<String?>(address),
+      'receiptConfig': serializer.toJson<String?>(receiptConfig),
+      'lastReceiptNo': serializer.toJson<int>(lastReceiptNo),
     };
   }
 
@@ -253,6 +320,8 @@ class Shop extends DataClass implements Insertable<Shop> {
     String? currency,
     double? exchangeRate,
     Value<String?> address = const Value.absent(),
+    Value<String?> receiptConfig = const Value.absent(),
+    int? lastReceiptNo,
   }) => Shop(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -260,6 +329,10 @@ class Shop extends DataClass implements Insertable<Shop> {
     currency: currency ?? this.currency,
     exchangeRate: exchangeRate ?? this.exchangeRate,
     address: address.present ? address.value : this.address,
+    receiptConfig: receiptConfig.present
+        ? receiptConfig.value
+        : this.receiptConfig,
+    lastReceiptNo: lastReceiptNo ?? this.lastReceiptNo,
   );
   Shop copyWithCompanion(ShopsCompanion data) {
     return Shop(
@@ -271,6 +344,12 @@ class Shop extends DataClass implements Insertable<Shop> {
           ? data.exchangeRate.value
           : this.exchangeRate,
       address: data.address.present ? data.address.value : this.address,
+      receiptConfig: data.receiptConfig.present
+          ? data.receiptConfig.value
+          : this.receiptConfig,
+      lastReceiptNo: data.lastReceiptNo.present
+          ? data.lastReceiptNo.value
+          : this.lastReceiptNo,
     );
   }
 
@@ -282,14 +361,24 @@ class Shop extends DataClass implements Insertable<Shop> {
           ..write('ownerId: $ownerId, ')
           ..write('currency: $currency, ')
           ..write('exchangeRate: $exchangeRate, ')
-          ..write('address: $address')
+          ..write('address: $address, ')
+          ..write('receiptConfig: $receiptConfig, ')
+          ..write('lastReceiptNo: $lastReceiptNo')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, ownerId, currency, exchangeRate, address);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    ownerId,
+    currency,
+    exchangeRate,
+    address,
+    receiptConfig,
+    lastReceiptNo,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -299,7 +388,9 @@ class Shop extends DataClass implements Insertable<Shop> {
           other.ownerId == this.ownerId &&
           other.currency == this.currency &&
           other.exchangeRate == this.exchangeRate &&
-          other.address == this.address);
+          other.address == this.address &&
+          other.receiptConfig == this.receiptConfig &&
+          other.lastReceiptNo == this.lastReceiptNo);
 }
 
 class ShopsCompanion extends UpdateCompanion<Shop> {
@@ -309,6 +400,8 @@ class ShopsCompanion extends UpdateCompanion<Shop> {
   final Value<String> currency;
   final Value<double> exchangeRate;
   final Value<String?> address;
+  final Value<String?> receiptConfig;
+  final Value<int> lastReceiptNo;
   final Value<int> rowid;
   const ShopsCompanion({
     this.id = const Value.absent(),
@@ -317,6 +410,8 @@ class ShopsCompanion extends UpdateCompanion<Shop> {
     this.currency = const Value.absent(),
     this.exchangeRate = const Value.absent(),
     this.address = const Value.absent(),
+    this.receiptConfig = const Value.absent(),
+    this.lastReceiptNo = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ShopsCompanion.insert({
@@ -326,6 +421,8 @@ class ShopsCompanion extends UpdateCompanion<Shop> {
     this.currency = const Value.absent(),
     this.exchangeRate = const Value.absent(),
     this.address = const Value.absent(),
+    this.receiptConfig = const Value.absent(),
+    this.lastReceiptNo = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -337,6 +434,8 @@ class ShopsCompanion extends UpdateCompanion<Shop> {
     Expression<String>? currency,
     Expression<double>? exchangeRate,
     Expression<String>? address,
+    Expression<String>? receiptConfig,
+    Expression<int>? lastReceiptNo,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -346,6 +445,8 @@ class ShopsCompanion extends UpdateCompanion<Shop> {
       if (currency != null) 'currency': currency,
       if (exchangeRate != null) 'exchange_rate': exchangeRate,
       if (address != null) 'address': address,
+      if (receiptConfig != null) 'receipt_config': receiptConfig,
+      if (lastReceiptNo != null) 'last_receipt_no': lastReceiptNo,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -357,6 +458,8 @@ class ShopsCompanion extends UpdateCompanion<Shop> {
     Value<String>? currency,
     Value<double>? exchangeRate,
     Value<String?>? address,
+    Value<String?>? receiptConfig,
+    Value<int>? lastReceiptNo,
     Value<int>? rowid,
   }) {
     return ShopsCompanion(
@@ -366,6 +469,8 @@ class ShopsCompanion extends UpdateCompanion<Shop> {
       currency: currency ?? this.currency,
       exchangeRate: exchangeRate ?? this.exchangeRate,
       address: address ?? this.address,
+      receiptConfig: receiptConfig ?? this.receiptConfig,
+      lastReceiptNo: lastReceiptNo ?? this.lastReceiptNo,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -391,6 +496,12 @@ class ShopsCompanion extends UpdateCompanion<Shop> {
     if (address.present) {
       map['address'] = Variable<String>(address.value);
     }
+    if (receiptConfig.present) {
+      map['receipt_config'] = Variable<String>(receiptConfig.value);
+    }
+    if (lastReceiptNo.present) {
+      map['last_receipt_no'] = Variable<int>(lastReceiptNo.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -406,6 +517,8 @@ class ShopsCompanion extends UpdateCompanion<Shop> {
           ..write('currency: $currency, ')
           ..write('exchangeRate: $exchangeRate, ')
           ..write('address: $address, ')
+          ..write('receiptConfig: $receiptConfig, ')
+          ..write('lastReceiptNo: $lastReceiptNo, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4517,6 +4630,8 @@ typedef $$ShopsTableCreateCompanionBuilder =
       Value<String> currency,
       Value<double> exchangeRate,
       Value<String?> address,
+      Value<String?> receiptConfig,
+      Value<int> lastReceiptNo,
       Value<int> rowid,
     });
 typedef $$ShopsTableUpdateCompanionBuilder =
@@ -4527,6 +4642,8 @@ typedef $$ShopsTableUpdateCompanionBuilder =
       Value<String> currency,
       Value<double> exchangeRate,
       Value<String?> address,
+      Value<String?> receiptConfig,
+      Value<int> lastReceiptNo,
       Value<int> rowid,
     });
 
@@ -4565,6 +4682,16 @@ class $$ShopsTableFilterComposer extends Composer<_$AppDatabase, $ShopsTable> {
 
   ColumnFilters<String> get address => $composableBuilder(
     column: $table.address,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get receiptConfig => $composableBuilder(
+    column: $table.receiptConfig,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastReceiptNo => $composableBuilder(
+    column: $table.lastReceiptNo,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4607,6 +4734,16 @@ class $$ShopsTableOrderingComposer
     column: $table.address,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get receiptConfig => $composableBuilder(
+    column: $table.receiptConfig,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastReceiptNo => $composableBuilder(
+    column: $table.lastReceiptNo,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ShopsTableAnnotationComposer
@@ -4637,6 +4774,16 @@ class $$ShopsTableAnnotationComposer
 
   GeneratedColumn<String> get address =>
       $composableBuilder(column: $table.address, builder: (column) => column);
+
+  GeneratedColumn<String> get receiptConfig => $composableBuilder(
+    column: $table.receiptConfig,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastReceiptNo => $composableBuilder(
+    column: $table.lastReceiptNo,
+    builder: (column) => column,
+  );
 }
 
 class $$ShopsTableTableManager
@@ -4673,6 +4820,8 @@ class $$ShopsTableTableManager
                 Value<String> currency = const Value.absent(),
                 Value<double> exchangeRate = const Value.absent(),
                 Value<String?> address = const Value.absent(),
+                Value<String?> receiptConfig = const Value.absent(),
+                Value<int> lastReceiptNo = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ShopsCompanion(
                 id: id,
@@ -4681,6 +4830,8 @@ class $$ShopsTableTableManager
                 currency: currency,
                 exchangeRate: exchangeRate,
                 address: address,
+                receiptConfig: receiptConfig,
+                lastReceiptNo: lastReceiptNo,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4691,6 +4842,8 @@ class $$ShopsTableTableManager
                 Value<String> currency = const Value.absent(),
                 Value<double> exchangeRate = const Value.absent(),
                 Value<String?> address = const Value.absent(),
+                Value<String?> receiptConfig = const Value.absent(),
+                Value<int> lastReceiptNo = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ShopsCompanion.insert(
                 id: id,
@@ -4699,6 +4852,8 @@ class $$ShopsTableTableManager
                 currency: currency,
                 exchangeRate: exchangeRate,
                 address: address,
+                receiptConfig: receiptConfig,
+                lastReceiptNo: lastReceiptNo,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
