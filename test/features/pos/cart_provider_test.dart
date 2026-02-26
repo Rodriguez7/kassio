@@ -36,4 +36,23 @@ void main() {
     container.read(cartProvider.notifier).clear();
     expect(container.read(cartProvider).isEmpty, isTrue);
   });
+
+  test('addItem with qty=5 adds correct quantity for new item', () {
+    container.read(cartProvider.notifier).addItem(
+        id: 'p1', name: 'Coca-Cola', price: 0.5, qty: 5);
+    expect(container.read(cartProvider).first.qty, 5);
+  });
+
+  test('addItem with qty on existing item accumulates correctly', () {
+    container.read(cartProvider.notifier)
+      ..addItem(id: 'p1', name: 'Coca-Cola', price: 0.5, qty: 3)
+      ..addItem(id: 'p1', name: 'Coca-Cola', price: 0.5, qty: 7);
+    expect(container.read(cartProvider).first.qty, 10);
+  });
+
+  test('total respects bulk qty', () {
+    container.read(cartProvider.notifier)
+        .addItem(id: 'p1', name: 'A', price: 2.0, qty: 10);
+    expect(container.read(cartTotalProvider), 20.0);
+  });
 }

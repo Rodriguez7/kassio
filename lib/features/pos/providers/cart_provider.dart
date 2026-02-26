@@ -15,14 +15,22 @@ class CartItem {
 class CartNotifier extends StateNotifier<List<CartItem>> {
   CartNotifier() : super([]);
 
-  void addItem({required String id, required String name, required double price}) {
+  void addItem({
+    required String id,
+    required String name,
+    required double price,
+    int qty = 1,
+  }) {
     final idx = state.indexWhere((i) => i.id == id);
     if (idx >= 0) {
       final updated = [...state];
-      updated[idx].qty++;
+      updated[idx].qty += qty;
       state = updated;
     } else {
-      state = [...state, CartItem(id: id, name: name, unitPrice: price)];
+      state = [
+        ...state,
+        CartItem(id: id, name: name, unitPrice: price, qty: qty),
+      ];
     }
   }
 
