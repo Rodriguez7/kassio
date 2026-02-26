@@ -28,6 +28,13 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
   ];
 
   @override
+  void dispose() {
+    _pinCtrl.dispose();
+    _confirmCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Créer votre PIN')),
