@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/cart_provider.dart';
+import '../providers/currency_provider.dart';
 import '../providers/pos_providers.dart';
 import '../repository/sale_repository.dart';
 import '../../auth/providers/auth_providers.dart';
@@ -49,6 +50,7 @@ class _PaymentModalState extends ConsumerState<PaymentModal> {
   @override
   Widget build(BuildContext context) {
     final total = ref.watch(cartTotalProvider);
+    final fmt = ref.watch(currencyProvider);
     return Padding(
       padding: EdgeInsets.only(
           bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -56,7 +58,7 @@ class _PaymentModalState extends ConsumerState<PaymentModal> {
           right: 24,
           top: 24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('Total: \$${total.toStringAsFixed(2)}',
+        Text('Total: ${fmt.format(total)}',
             style:
                 const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
         const SizedBox(height: 16),
@@ -65,14 +67,14 @@ class _PaymentModalState extends ConsumerState<PaymentModal> {
           keyboardType: TextInputType.number,
           autofocus: true,
           decoration:
-              const InputDecoration(labelText: 'Montant reçu (\$)'),
+              const InputDecoration(labelText: 'Montant reçu'),
           onChanged: (_) => _calculate(),
         ),
         if (_change != null) ...[
           const SizedBox(height: 12),
           Text(
             _change! >= 0
-                ? 'Monnaie: \$${_change!.toStringAsFixed(2)}'
+                ? 'Monnaie: ${fmt.format(_change!)}'
                 : 'Montant insuffisant',
             style: TextStyle(
                 fontSize: 18,

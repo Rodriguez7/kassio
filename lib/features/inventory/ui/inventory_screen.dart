@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/inventory_providers.dart';
 import '../../../features/auth/providers/auth_providers.dart';
+import '../../pos/providers/currency_provider.dart';
 import 'add_product_screen.dart';
 import 'stock_adjust_sheet.dart';
 
@@ -15,6 +16,7 @@ class InventoryScreen extends ConsumerWidget {
     final shopId = session.user?.shopId ?? '';
     final productsAsync = ref.watch(productsProvider(shopId));
     final perms = session.permissions;
+    final fmt = ref.watch(currencyProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -52,7 +54,7 @@ class InventoryScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: Text(
-                      'Achat: \$${p.costPrice!.toStringAsFixed(2)}',
+                      'Achat: ${fmt.format(p.costPrice!)}',
                       style: const TextStyle(fontSize: 11, color: Colors.grey),
                     ),
                   ),
