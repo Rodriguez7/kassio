@@ -70,7 +70,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Kay POS'),
+        title: const Text('Duka POS'),
         actions: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

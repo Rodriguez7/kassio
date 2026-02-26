@@ -5,7 +5,7 @@
     <uses-permission android:name="android.permission.BIND_DEVICE_ADMIN" />
 
     <application
-        android:label="kay_pos"
+        android:label="Duka"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
