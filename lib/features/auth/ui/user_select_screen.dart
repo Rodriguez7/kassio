@@ -11,7 +11,7 @@ class UserSelectScreen extends ConsumerWidget {
     final repo = ref.watch(authRepositoryProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kay POS')),
+      appBar: AppBar(title: const Text('Kassio')),
       body: FutureBuilder(
         future: repo.getDeviceUsers(),
         builder: (context, snapshot) {
@@ -20,7 +20,7 @@ class UserSelectScreen extends ConsumerWidget {
           if (users.isEmpty) {
             return Center(
               child: ElevatedButton(
-                onPressed: () => context.go('/register/phone'),
+                onPressed: () => context.go('/register/email'),
                 child: const Text('Créer un compte'),
               ),
             );

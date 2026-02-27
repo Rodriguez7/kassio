@@ -180,9 +180,9 @@ class PrinterService {
     // 15. Horizontal rule
     bytes += gen.hr();
 
-    // 16. "Powered by Duka" — italic (underline used as closest available), centred
+    // 16. "Powered by Kassio" — underline used as italic substitute, centred
     bytes += gen.text(
-      'Powered by Duka',
+      'Powered by Kassio',
       styles: const PosStyles(underline: true, align: PosAlign.center),
     );
 
