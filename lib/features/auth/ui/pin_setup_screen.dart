@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/auth_providers.dart';
+import '../../../core/utils/kassio_prefs.dart';
 
 class PinSetupScreen extends ConsumerStatefulWidget {
   final String name;
@@ -108,7 +109,11 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
             pin: _pinCtrl.text,
             currency: _currency,
           );
-      if (mounted) context.go('/login');
+      if (mounted) {
+        final done = await KassioPrefs.isShopSetupDone();
+        if (!mounted) return;
+        context.go(done ? '/login' : '/setup/shop');
+      }
     } catch (e) {
       setState(() => _error = 'Erreur lors de la création du compte');
     } finally {

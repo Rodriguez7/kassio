@@ -11,11 +11,17 @@ import '../../features/team/ui/team_screen.dart';
 import '../../features/team/ui/add_staff_screen.dart';
 import '../../features/receipt/ui/receipt_settings_screen.dart';
 import '../../shared/widgets/main_shell.dart';
+import '../../features/onboarding/ui/splash_screen.dart';
+import '../../features/onboarding/ui/onboarding_screen.dart';
+import '../../features/onboarding/ui/shop_setup_screen.dart';
 
 final appRouter = GoRouter(
-  initialLocation: '/login',
+  initialLocation: '/splash',
   redirect: (_, state) => state.uri.path == '/' ? '/login' : null,
   routes: [
+    GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
+    GoRoute(path: '/onboarding', builder: (_, __) => const OnboardingScreen()),
+    GoRoute(path: '/setup/shop', builder: (_, __) => const ShopSetupScreen()),
     GoRoute(path: '/login', builder: (_, __) => const UserSelectScreen()),
     GoRoute(
         path: '/pin-entry/:userId',
