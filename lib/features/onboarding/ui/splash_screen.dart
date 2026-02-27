@@ -13,7 +13,7 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   static const _bgDeep = Color(0xFF0D0D1A);
 
   late final AnimationController _ctrl;

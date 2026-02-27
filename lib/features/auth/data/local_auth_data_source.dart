@@ -94,7 +94,13 @@ class LocalAuthDataSource {
       (_db.update(_db.shops)..where((s) => s.id.equals(shopId)))
           .write(ShopsCompanion(receiptConfig: Value(template.toJson())));
 
-  Future<void> updateShopName(String shopId, String name) =>
+  Future<void> updateShop(String shopId, {String? name, String? currency}) =>
       (_db.update(_db.shops)..where((s) => s.id.equals(shopId)))
-          .write(ShopsCompanion(name: Value(name)));
+          .write(ShopsCompanion(
+            name: name != null ? Value(name) : const Value.absent(),
+            currency: currency != null ? Value(currency) : const Value.absent(),
+          ));
+
+  Future<void> updateShopName(String shopId, String name) =>
+      updateShop(shopId, name: name);
 }

@@ -87,7 +87,7 @@ class _ReceiptSettingsScreenState
     final shop = await ref
         .read(localAuthDataSourceProvider)
         .getShopById(session.user!.shopId);
-    await PrinterService.printTestSlip(shop?.name ?? 'Duka');
+    await PrinterService.printTestSlip(shop?.name ?? 'Kassio');
   }
 
   Future<void> _save() async {

@@ -112,7 +112,14 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
       if (mounted) {
         final done = await KassioPrefs.isShopSetupDone();
         if (!mounted) return;
-        context.go(done ? '/login' : '/setup/shop');
+        if (done) {
+          context.go('/login');
+        } else {
+          final users = await ref.read(authRepositoryProvider).getDeviceUsers();
+          if (!mounted) return;
+          final shopId = users.isNotEmpty ? users.first.shopId : '';
+          context.go('/setup/shop', extra: shopId);
+        }
       }
     } catch (e) {
       setState(() => _error = 'Erreur lors de la création du compte');

@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appName => 'Kay POS';
+  String get appName => 'Kassio';
 
   @override
   String get login => 'Connexion';

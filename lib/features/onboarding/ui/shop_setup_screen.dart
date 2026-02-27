@@ -5,7 +5,8 @@ import '../../../core/utils/kassio_prefs.dart';
 import '../../../features/auth/providers/auth_providers.dart';
 
 class ShopSetupScreen extends ConsumerStatefulWidget {
-  const ShopSetupScreen({super.key});
+  final String shopId;
+  const ShopSetupScreen({super.key, required this.shopId});
 
   @override
   ConsumerState<ShopSetupScreen> createState() => _ShopSetupScreenState();
@@ -42,10 +43,12 @@ class _ShopSetupScreenState extends ConsumerState<ShopSetupScreen> {
   Future<void> _finish() async {
     setState(() => _saving = true);
     try {
-      final session = ref.read(sessionProvider);
-      final shopId = session.user?.shopId;
-      if (shopId != null) {
-        await ref.read(authRepositoryProvider).updateShopName(shopId, _nameCtrl.text.trim());
+      if (widget.shopId.isNotEmpty) {
+        await ref.read(authRepositoryProvider).updateShop(
+          widget.shopId,
+          name: _nameCtrl.text.trim(),
+          currency: _currency,
+        );
       }
       await KassioPrefs.setShopSetupDone();
       if (mounted) context.go('/login');

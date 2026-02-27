@@ -9,7 +9,7 @@ class AppLocalizationsLn extends AppLocalizations {
   AppLocalizationsLn([String locale = 'ln']) : super(locale);
 
   @override
-  String get appName => 'Kay POS';
+  String get appName => 'Kassio';
 
   @override
   String get login => 'Connexion';

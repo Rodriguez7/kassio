@@ -21,7 +21,10 @@ final appRouter = GoRouter(
   routes: [
     GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
     GoRoute(path: '/onboarding', builder: (_, __) => const OnboardingScreen()),
-    GoRoute(path: '/setup/shop', builder: (_, __) => const ShopSetupScreen()),
+    GoRoute(
+      path: '/setup/shop',
+      builder: (_, state) => ShopSetupScreen(shopId: state.extra as String? ?? ''),
+    ),
     GoRoute(path: '/login', builder: (_, __) => const UserSelectScreen()),
     GoRoute(
         path: '/pin-entry/:userId',

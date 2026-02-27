@@ -55,7 +55,7 @@ class _PinEntryScreenState extends ConsumerState<PinEntryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Kay POS')),
+      appBar: AppBar(title: const Text('Kassio')),
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
