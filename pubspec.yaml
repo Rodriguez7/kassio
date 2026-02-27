@@ -30,6 +30,7 @@ dependencies:
   # State management
   flutter_riverpod: ^2.5.1
   riverpod_annotation: ^2.3.5
+  shared_preferences: ^2.3.0
 
   # Database
   drift: ^2.18.0
