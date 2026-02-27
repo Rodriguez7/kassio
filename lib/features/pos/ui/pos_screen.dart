@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../inventory/providers/inventory_providers.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../kiosk/providers/kiosk_provider.dart';
@@ -77,15 +78,26 @@ class _PosScreenState extends ConsumerState<PosScreen> {
             child: Center(child: Text(session.user?.name ?? '')),
           ),
           if (session.isOwner)
-            IconButton(
+            PopupMenuButton<String>(
               icon: const Icon(Icons.settings),
-              onPressed: () => showModalBottomSheet(
-                context: context,
-                builder: (_) => const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: KioskToggle(),
-                ),
-              ),
+              onSelected: (v) {
+                if (v == 'receipt') context.go('/settings/receipt');
+                if (v == 'kiosk') {
+                  showModalBottomSheet(
+                    context: context,
+                    builder: (_) => const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: KioskToggle(),
+                    ),
+                  );
+                }
+              },
+              itemBuilder: (_) => [
+                const PopupMenuItem(
+                    value: 'receipt', child: Text('Paramètres reçu')),
+                const PopupMenuItem(
+                    value: 'kiosk', child: Text('Mode kiosque')),
+              ],
             ),
         ],
       ),

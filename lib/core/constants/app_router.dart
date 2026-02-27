@@ -9,6 +9,7 @@ import '../../features/reports/ui/daily_summary_screen.dart';
 import '../../features/categories/ui/categories_screen.dart';
 import '../../features/team/ui/team_screen.dart';
 import '../../features/team/ui/add_staff_screen.dart';
+import '../../features/receipt/ui/receipt_settings_screen.dart';
 import '../../shared/widgets/main_shell.dart';
 
 final appRouter = GoRouter(
@@ -28,6 +29,7 @@ final appRouter = GoRouter(
           return PinSetupScreen(name: data['name']!, email: data['email']!);
         }),
     GoRoute(path: '/categories', builder: (_, __) => const CategoriesScreen()),
+    GoRoute(path: '/settings/receipt', builder: (_, __) => const ReceiptSettingsScreen()),
     GoRoute(path: '/team/add', builder: (_, __) => const AddStaffScreen()),
     GoRoute(
       path: '/team/edit/:userId',
