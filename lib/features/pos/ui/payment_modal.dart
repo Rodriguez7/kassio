@@ -6,6 +6,7 @@ import '../providers/pos_providers.dart';
 import '../repository/sale_repository.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../inventory/providers/inventory_providers.dart';
+import '../../receipt/ui/sale_confirmation_sheet.dart';
 
 class PaymentModal extends ConsumerStatefulWidget {
   const PaymentModal({super.key});
@@ -26,6 +27,9 @@ class _PaymentModalState extends ConsumerState<PaymentModal> {
   Future<void> _confirm() async {
     final session = ref.read(sessionProvider);
     final cart = ref.read(cartProvider);
+    final cashTendered = double.tryParse(_ctrl.text) ?? 0;
+    final total = ref.read(cartTotalProvider);
+
     final items = cart
         .map((i) => SaleLineItem(
               productId: i.id,
@@ -35,16 +39,30 @@ class _PaymentModalState extends ConsumerState<PaymentModal> {
             ))
         .toList();
 
-    await ref.read(saleRepositoryProvider).recordSale(
+    final result = await ref.read(saleRepositoryProvider).recordSale(
           shopId: session.user!.shopId,
           userId: session.user!.id,
           items: items,
-          cashTendered: double.tryParse(_ctrl.text) ?? 0,
+          cashTendered: cashTendered,
         );
 
     ref.read(cartProvider.notifier).clear();
     ref.invalidate(productsProvider);
-    if (mounted) Navigator.pop(context);
+
+    if (!mounted) return;
+    Navigator.pop(context);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => SaleConfirmationSheet(
+        saleId: result.saleId,
+        receiptNo: result.receiptNo,
+        items: items,
+        total: total,
+        cashTendered: cashTendered,
+        change: cashTendered - total,
+      ),
+    );
   }
 
   @override
