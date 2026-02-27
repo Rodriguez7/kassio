@@ -61,11 +61,13 @@ class _ReceiptSettingsScreenState
     setState(() => _loadingDevices = true);
     try {
       final devices = await PrinterService.pairedDevices();
+      if (!mounted) return;
       setState(() {
         _devices = devices;
         _loadingDevices = false;
       });
     } catch (_) {
+      if (!mounted) return;
       setState(() => _loadingDevices = false);
     }
   }
