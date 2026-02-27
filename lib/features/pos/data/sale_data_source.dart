@@ -20,15 +20,24 @@ class SaleDataSource {
 
   SaleDataSource(this._db);
 
-  Future<String> insertSaleWithItems({
+  Future<({String saleId, int receiptNo})> insertSaleWithItems({
     required String shopId,
     required String userId,
     required List<SaleLineItem> items,
   }) async {
     final saleId = _uuid.v4();
     final total = items.fold(0.0, (s, i) => s + i.qty * i.unitPrice);
+    int receiptNo = 0;
 
     await _db.transaction(() async {
+      // Increment receipt number
+      final shop = await (_db.select(_db.shops)
+            ..where((s) => s.id.equals(shopId)))
+          .getSingleOrNull();
+      receiptNo = (shop?.lastReceiptNo ?? 0) + 1;
+      await (_db.update(_db.shops)..where((s) => s.id.equals(shopId)))
+          .write(ShopsCompanion(lastReceiptNo: Value(receiptNo)));
+
       // Insert sale
       await _db.into(_db.sales).insert(SalesCompanion.insert(
         id: saleId,
@@ -48,7 +57,6 @@ class SaleDataSource {
           subtotal: item.qty * item.unitPrice,
         ));
 
-        // Atomic stock decrement
         final product = await (_db.select(_db.products)
               ..where((p) => p.id.equals(item.productId)))
             .getSingle();
@@ -70,7 +78,7 @@ class SaleDataSource {
       ));
     });
 
-    return saleId;
+    return (saleId: saleId, receiptNo: receiptNo);
   }
 
   Future<List<Sale>> getSalesForDate(String shopId, DateTime date) {

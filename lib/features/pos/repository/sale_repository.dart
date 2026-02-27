@@ -7,7 +7,7 @@ class SaleRepository {
   final SaleDataSource _source;
   SaleRepository(this._source);
 
-  Future<String> recordSale({
+  Future<({String saleId, int receiptNo})> recordSale({
     required String shopId,
     required String userId,
     required List<SaleLineItem> items,

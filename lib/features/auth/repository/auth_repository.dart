@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/models/user_permissions.dart';
 import '../data/local_auth_data_source.dart';
+import '../../receipt/models/receipt_template.dart';
 
 class AuthRepository {
   final LocalAuthDataSource _local;
@@ -89,4 +90,10 @@ class AuthRepository {
         role: role,
         permissionsJson: (permissions ?? UserPermissions.fromRole(role)).toJson(),
       );
+
+  Future<ReceiptTemplate> getReceiptTemplate(String shopId) =>
+      _local.getReceiptTemplate(shopId);
+
+  Future<void> saveReceiptTemplate(String shopId, ReceiptTemplate template) =>
+      _local.saveReceiptTemplate(shopId, template);
 }

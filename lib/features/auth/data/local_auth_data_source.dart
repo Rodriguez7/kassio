@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/security/pin_hasher.dart';
+import '../../receipt/models/receipt_template.dart';
 
 class LocalAuthDataSource {
   final AppDatabase _db;
@@ -83,4 +84,13 @@ class LocalAuthDataSource {
 
   Future<Shop?> getShopById(String id) =>
       (_db.select(_db.shops)..where((s) => s.id.equals(id))).getSingleOrNull();
+
+  Future<ReceiptTemplate> getReceiptTemplate(String shopId) async {
+    final shop = await getShopById(shopId);
+    return ReceiptTemplate.fromJson(shop?.receiptConfig, shopName: shop?.name ?? '');
+  }
+
+  Future<void> saveReceiptTemplate(String shopId, ReceiptTemplate template) =>
+      (_db.update(_db.shops)..where((s) => s.id.equals(shopId)))
+          .write(ShopsCompanion(receiptConfig: Value(template.toJson())));
 }
