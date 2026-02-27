@@ -72,9 +72,19 @@ dev_dependencies:
   build_runner: ^2.4.9
   riverpod_generator: ^2.4.0
   riverpod_lint: ^2.3.10
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/kassio_icon.png"
+  adaptive_icon_background: "#0D0D1A"
+  adaptive_icon_foreground: "assets/icon/kassio_icon.png"
+  min_sdk_android: 21
 
 flutter:
   uses-material-design: true
   generate: true
   assets:
     - .env
+    - assets/icon/kassio_icon.png
