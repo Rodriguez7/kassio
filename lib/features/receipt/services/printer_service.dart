@@ -24,9 +24,7 @@ class PrinterService {
   static Future<bool> get isConnected => PrintBluetoothThermal.connectionStatus;
 
   /// Disconnects from the current printer.
-  static Future<void> disconnect() async {
-    await PrintBluetoothThermal.disconnect;
-  }
+  static Future<bool> disconnect() => PrintBluetoothThermal.disconnect;
 
   // ── ESC/POS bytes builder (pure — no hardware needed) ────────────────────
 
@@ -78,8 +76,8 @@ class PrinterService {
 
     // 5. Items rows: name (truncate to 16 chars), qty x unitPrice, subtotal
     for (final item in items) {
-      final name = item.name.length > 16
-          ? item.name.substring(0, 16)
+      final nameTruncated = item.name.length > 16
+          ? '${item.name.substring(0, 14)}..'
           : item.name;
       final subtotal = item.qty * item.unitPrice;
       final qtyStr = '${item.qty}x${fmt.format(item.unitPrice)}';
@@ -88,7 +86,7 @@ class PrinterService {
       // Row: name (left, 7 cols) | qty (centre, 3 cols) | subtotal (right, 2 cols)
       bytes += gen.row([
         PosColumn(
-          text: name,
+          text: nameTruncated,
           width: 7,
           styles: const PosStyles(align: PosAlign.left),
         ),
@@ -125,7 +123,7 @@ class PrinterService {
     // 8. Cash tendered row
     bytes += gen.row([
       PosColumn(
-        text: 'Cash',
+        text: 'Reçu',
         width: 6,
         styles: const PosStyles(align: PosAlign.left),
       ),
@@ -139,7 +137,7 @@ class PrinterService {
     // 9. Change row
     bytes += gen.row([
       PosColumn(
-        text: 'Change',
+        text: 'Monnaie',
         width: 6,
         styles: const PosStyles(align: PosAlign.left),
       ),
@@ -155,7 +153,7 @@ class PrinterService {
 
     // 11. Receipt # (if showReceiptNumber)
     if (template.showReceiptNumber) {
-      bytes += gen.text('Receipt #$receiptNo');
+      bytes += gen.text('Reçu #$receiptNo');
     }
 
     // 12. Date (if showDate) — format dd/MM/yyyy HH:mm
@@ -167,7 +165,7 @@ class PrinterService {
 
     // 13. Cashier name (if showCashierName)
     if (template.showCashierName) {
-      bytes += gen.text('Cashier: $cashierName');
+      bytes += gen.text('Caissier: $cashierName');
     }
 
     // 14. Footer message (if set) — centred
