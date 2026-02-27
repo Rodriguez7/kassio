@@ -162,11 +162,11 @@ class _ReceiptSettingsScreenState
               const SizedBox(height: 8),
               Text(
                 printerState is PrinterConnected
-                    ? 'Connectée: ${(printerState as PrinterConnected).device.name}'
+                    ? 'Connectée: ${printerState.device.name}'
                     : printerState is PrinterConnecting
                         ? 'Connexion en cours…'
                         : printerState is PrinterError
-                            ? 'Erreur: ${(printerState as PrinterError).message}'
+                            ? 'Erreur: ${printerState.message}'
                             : 'Non connectée',
                 style: TextStyle(
                   color: printerState is PrinterConnected

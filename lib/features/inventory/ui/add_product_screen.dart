@@ -55,7 +55,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 _category = catNames.isNotEmpty ? catNames.first : 'General';
               }
               return DropdownButtonFormField<String>(
-                value: _category,
+                initialValue: _category,
                 items: catNames
                     .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                     .toList(),
@@ -103,7 +103,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     lowStockThreshold: int.tryParse(_threshold.text) ?? 5,
                   );
               ref.invalidate(productsProvider);
-              if (mounted) Navigator.pop(context);
+              if (!mounted) return;
+              Navigator.pop(context);
             },
             child: const Text('Enregistrer'),
           ),

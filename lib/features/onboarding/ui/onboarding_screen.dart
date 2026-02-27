@@ -136,7 +136,7 @@ class _Slide {
 
 class _SlideView extends StatelessWidget {
   final _Slide slide;
-  const _SlideView({super.key, required this.slide});
+  const _SlideView({required this.slide});
 
   static const _gold   = Color(0xFFF5A623);
   static const _textSec = Color(0xFFA0A0C0);
@@ -284,7 +284,7 @@ class _IllustrationPainter extends CustomPainter {
     final faintPaint = Paint()..color = _goldFaint..style = PaintingStyle.fill;
     final cx = size.width / 2;
     final baseline = size.height * 0.75;
-    final barW = 28.0;
+    const barW = 28.0;
 
     // Baseline
     canvas.drawRect(

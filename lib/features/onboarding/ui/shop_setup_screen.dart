@@ -16,7 +16,6 @@ class _ShopSetupScreenState extends ConsumerState<ShopSetupScreen> {
   static const _bgDeep  = Color(0xFF0D0D1A);
   static const _bgSurface = Color(0xFF1A1A2E);
   static const _gold    = Color(0xFFF5A623);
-  static const _textSec = Color(0xFFA0A0C0);
 
   final _nameCtrl = TextEditingController();
   int _step = 0;  // 0 = shop name, 1 = currency

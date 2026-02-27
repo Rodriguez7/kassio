@@ -1,10 +1,8 @@
 import 'package:drift/drift.dart';
-import 'package:uuid/uuid.dart';
 import '../../../core/database/app_database.dart';
 
 class ProductDataSource {
   final AppDatabase _db;
-  static const _uuid = Uuid();
 
   ProductDataSource(this._db);
 

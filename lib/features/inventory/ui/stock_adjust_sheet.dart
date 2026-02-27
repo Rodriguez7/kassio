@@ -55,7 +55,7 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
         ]),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
-          value: _reason,
+          initialValue: _reason,
           items: _reasons
               .map((r) => DropdownMenuItem(value: r, child: Text(r)))
               .toList(),
@@ -75,7 +75,8 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
                   shopId: session.user!.shopId,
                 );
             ref.invalidate(productsProvider);
-            if (mounted) Navigator.pop(context);
+            if (!mounted) return;
+            Navigator.pop(context);
           },
           child: const Text('Confirmer'),
         ),

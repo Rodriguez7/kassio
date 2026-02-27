@@ -17,16 +17,6 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
   final _confirmCtrl = TextEditingController();
   bool _loading = false;
   String? _error;
-  String _currency = 'USD';
-
-  static const _currencies = [
-    ('USD', 'USD – US Dollar'),
-    ('CDF', 'CDF – Franc Congolais'),
-    ('EUR', 'EUR – Euro'),
-    ('XOF', 'XOF – Franc CFA (UEMOA)'),
-    ('XAF', 'XAF – Franc CFA (CEMAC)'),
-    ('GBP', 'GBP – Livre sterling'),
-  ];
 
   @override
   void dispose() {
@@ -60,15 +50,6 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
             keyboardType: TextInputType.number,
             maxLength: 4,
             decoration: const InputDecoration(labelText: 'Confirmer le PIN'),
-          ),
-          const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            initialValue: _currency,
-            decoration: const InputDecoration(labelText: 'Devise de la boutique'),
-            items: _currencies
-                .map((c) => DropdownMenuItem(value: c.$1, child: Text(c.$2)))
-                .toList(),
-            onChanged: (v) => setState(() => _currency = v ?? 'USD'),
           ),
           if (_error != null)
             Text(_error!, style: const TextStyle(color: Colors.red)),
@@ -107,7 +88,7 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
             name: widget.name,
             email: widget.email,
             pin: _pinCtrl.text,
-            currency: _currency,
+            currency: 'CDF',
           );
       if (mounted) {
         final done = await KassioPrefs.isShopSetupDone();
