@@ -31,7 +31,6 @@ void main() {
         SaleLineItem(
             productId: product.id, name: 'Coca', qty: 3, unitPrice: 0.5)
       ],
-      cashTendered: 2.0,
     );
 
     final updated = await productRepo.getProducts('shop1');

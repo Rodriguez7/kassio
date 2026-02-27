@@ -36,7 +36,6 @@ void main() {
             qty: 4,
             unitPrice: 0.5)
       ],
-      cashTendered: 2.0,
     );
   });
   tearDown(() => db.close());
