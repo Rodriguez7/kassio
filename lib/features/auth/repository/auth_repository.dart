@@ -96,4 +96,7 @@ class AuthRepository {
 
   Future<void> saveReceiptTemplate(String shopId, ReceiptTemplate template) =>
       _local.saveReceiptTemplate(shopId, template);
+
+  Future<void> updateShopName(String shopId, String name) =>
+      _local.updateShopName(shopId, name);
 }

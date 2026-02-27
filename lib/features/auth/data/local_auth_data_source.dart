@@ -93,4 +93,8 @@ class LocalAuthDataSource {
   Future<void> saveReceiptTemplate(String shopId, ReceiptTemplate template) =>
       (_db.update(_db.shops)..where((s) => s.id.equals(shopId)))
           .write(ShopsCompanion(receiptConfig: Value(template.toJson())));
+
+  Future<void> updateShopName(String shopId, String name) =>
+      (_db.update(_db.shops)..where((s) => s.id.equals(shopId)))
+          .write(ShopsCompanion(name: Value(name)));
 }
