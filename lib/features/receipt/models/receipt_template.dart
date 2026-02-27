@@ -26,16 +26,20 @@ class ReceiptTemplate {
     if (jsonStr == null || jsonStr.isEmpty) {
       return ReceiptTemplate.defaults(shopName: shopName);
     }
-    final map = jsonDecode(jsonStr) as Map<String, dynamic>;
-    return ReceiptTemplate(
-      shopName: shopName,
-      address: map['address'] as String?,
-      phone: map['phone'] as String?,
-      footerMessage: map['footerMessage'] as String?,
-      showCashierName: (map['showCashierName'] as bool?) ?? true,
-      showReceiptNumber: (map['showReceiptNumber'] as bool?) ?? true,
-      showDate: (map['showDate'] as bool?) ?? true,
-    );
+    try {
+      final map = jsonDecode(jsonStr) as Map<String, dynamic>;
+      return ReceiptTemplate(
+        shopName: shopName,
+        address: map['address'] as String?,
+        phone: map['phone'] as String?,
+        footerMessage: map['footerMessage'] as String?,
+        showCashierName: (map['showCashierName'] as bool?) ?? true,
+        showReceiptNumber: (map['showReceiptNumber'] as bool?) ?? true,
+        showDate: (map['showDate'] as bool?) ?? true,
+      );
+    } catch (_) {
+      return ReceiptTemplate.defaults(shopName: shopName);
+    }
   }
 
   String toJson() => jsonEncode({

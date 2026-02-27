@@ -39,4 +39,10 @@ void main() {
     expect(t.showCashierName, isTrue);
     expect(t.address, isNull);
   });
+
+  test('fromJson with malformed JSON returns defaults', () {
+    final t = ReceiptTemplate.fromJson('{not valid json}', shopName: 'Shop');
+    expect(t.showCashierName, isTrue);
+    expect(t.address, isNull);
+  });
 }
