@@ -59,6 +59,10 @@ dependencies:
   # i18n
   intl: ^0.20.2
 
+  # Bluetooth thermal printing
+  print_bluetooth_thermal: ^1.0.0
+  esc_pos_utils_plus: ^2.0.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
