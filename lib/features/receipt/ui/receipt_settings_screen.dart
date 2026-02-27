@@ -28,6 +28,7 @@ class _ReceiptSettingsScreenState
   List<BluetoothInfo> _devices = [];
   BluetoothInfo? _selectedDevice;
   bool _loadingDevices = false;
+  bool _templateLoaded = false;
 
   @override
   void initState() {
@@ -45,16 +46,16 @@ class _ReceiptSettingsScreenState
   }
 
   void _loadTemplate() {
-    final templateAsync = ref.read(receiptTemplateProvider);
-    final template = templateAsync.valueOrNull;
-    if (template != null) {
-      _addressCtrl.text = template.address ?? '';
-      _phoneCtrl.text = template.phone ?? '';
-      _footerCtrl.text = template.footerMessage ?? '';
-      _showCashier = template.showCashierName;
-      _showReceiptNo = template.showReceiptNumber;
-      _showDate = template.showDate;
-    }
+    if (_templateLoaded) return;
+    final template = ref.read(receiptTemplateProvider).valueOrNull;
+    if (template == null) return;
+    _templateLoaded = true;
+    _addressCtrl.text = template.address ?? '';
+    _phoneCtrl.text = template.phone ?? '';
+    _footerCtrl.text = template.footerMessage ?? '';
+    _showCashier = template.showCashierName;
+    _showReceiptNo = template.showReceiptNumber;
+    _showDate = template.showDate;
   }
 
   Future<void> _loadDevices() async {
@@ -66,11 +67,15 @@ class _ReceiptSettingsScreenState
         _devices = devices;
         _loadingDevices = false;
       });
+      await ref.read(printerProvider.notifier).tryAutoConnect(devices);
     } catch (_) {
       if (!mounted) return;
       setState(() => _loadingDevices = false);
     }
   }
+
+  Future<void> _disconnect() =>
+      ref.read(printerProvider.notifier).disconnect();
 
   Future<void> _connect() async {
     if (_selectedDevice == null) return;
@@ -120,6 +125,8 @@ class _ReceiptSettingsScreenState
   @override
   Widget build(BuildContext context) {
     final printerState = ref.watch(printerProvider);
+    // Populate controllers once the FutureProvider resolves (handles async case)
+    ref.listen(receiptTemplateProvider, (_, __) => _loadTemplate());
 
     return Scaffold(
       appBar: AppBar(title: const Text('Paramètres du reçu')),
@@ -181,6 +188,12 @@ class _ReceiptSettingsScreenState
                       printerState is PrinterConnected ? _testPrint : null,
                   icon: const Icon(Icons.print, size: 18),
                   label: const Text('Tester'),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  onPressed:
+                      printerState is PrinterConnected ? _disconnect : null,
+                  child: const Text('Déconnecter'),
                 ),
               ]),
             ]),

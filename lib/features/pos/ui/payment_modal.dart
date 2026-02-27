@@ -43,7 +43,6 @@ class _PaymentModalState extends ConsumerState<PaymentModal> {
           shopId: session.user!.shopId,
           userId: session.user!.id,
           items: items,
-          cashTendered: cashTendered,
         );
 
     ref.read(cartProvider.notifier).clear();

@@ -11,7 +11,6 @@ class SaleRepository {
     required String shopId,
     required String userId,
     required List<SaleLineItem> items,
-    required double cashTendered,
   }) =>
       _source.insertSaleWithItems(
           shopId: shopId, userId: userId, items: items);
