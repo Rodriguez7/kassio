@@ -13,7 +13,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.kassio.app"
+    namespace = "com.kaypos.kay_pos"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
